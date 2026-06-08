@@ -3,7 +3,6 @@
 //  FpLive
 //
 //  Created by Neha Dereddy on 19/09/25.
-//
 
 import Foundation
 import UIKit
@@ -244,7 +243,7 @@ class StreamSetupViewController: UIViewController, UITextFieldDelegate {
         streamKeyTextBox.font = UIFont.systemFont(ofSize: 16, weight: .medium)
         streamKeyTextBox.layer.cornerRadius = 15
         streamKeyTextBox.layer.borderWidth = 2
-        streamKeyTextBox.layer.borderColor = UIColor.systemGreen.withAlphaComponent(0.6).cgColor  // Green border for emphasis
+        streamKeyTextBox.layer.borderColor = UIColor.systemGreen.withAlphaComponent(0.6).cgColor
         streamKeyTextBox.borderStyle = .none
         streamKeyTextBox.textAlignment = .center
         streamKeyTextBox.translatesAutoresizingMaskIntoConstraints = false
@@ -335,7 +334,7 @@ class StreamSetupViewController: UIViewController, UITextFieldDelegate {
         
         startCameraButton.addTarget(self, action: #selector(buttonTouchDown), for: .touchDown)
         startCameraButton.addTarget(self, action: #selector(buttonTouchUp), for: [.touchUpInside, .touchUpOutside, .touchCancel])
-        startCameraButton.addTarget(self, action: #selector(startCamera(_:)), for: .touchUpInside)
+        startCameraButton.addTarget(self, action: #selector(startCamera), for: .touchUpInside)
         
         bottomSection.addSubview(startCameraButton)
         
@@ -383,7 +382,6 @@ class StreamSetupViewController: UIViewController, UITextFieldDelegate {
             bottomSection.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             bottomSection.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             bottomSection.heightAnchor.constraint(equalToConstant: 100),
-            
         ]
         
         landscapeConstraints = [
@@ -414,12 +412,10 @@ class StreamSetupViewController: UIViewController, UITextFieldDelegate {
         
         if isLandscape {
             NSLayoutConstraint.activate(landscapeConstraints)
-            titleLabel.font = UIFont.systemFont(ofSize: 24, weight: .bold) // Slightly smaller for centered layout
+            titleLabel.font = UIFont.systemFont(ofSize: 24, weight: .bold)
             subtitleLabel.font = UIFont.systemFont(ofSize: 12, weight: .medium)
             startCameraButton.titleLabel?.font = UIFont.systemFont(ofSize: 16, weight: .bold)
-            
             middleSection.layer.cornerRadius = 20
-            
         } else {
             NSLayoutConstraint.activate(portraitConstraints)
             titleLabel.font = UIFont.systemFont(ofSize: 32, weight: .bold)
@@ -449,13 +445,13 @@ class StreamSetupViewController: UIViewController, UITextFieldDelegate {
         }
     }
     
-    // MARK: - Existing functionality (unchanged)
+    // MARK: - UITextFieldDelegate
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-        self.view.endEditing(true)
+        textField.resignFirstResponder()
         return false
     }
     
-    override func prepare(for segue: UIStoryboardSegue, sender: Any?) {
+    override func prepare(for segue: UIStoryboardSegue, sender _: Any?) {
         if segue.destination is LiveStreamViewController {
             let vc = segue.destination as? LiveStreamViewController
             vc?.streamKey = streamKey
@@ -463,7 +459,7 @@ class StreamSetupViewController: UIViewController, UITextFieldDelegate {
         }
     }
     
-    @objc func startCamera(_ sender: Any) {
+    @objc func startCamera() {
         let enteredKey = streamKeyTextBox.text ?? ""
         
         if enteredKey.isEmpty && !defaultStreamKey.isEmpty {
@@ -516,6 +512,7 @@ extension StreamSetupViewController {
     }
     
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        super.touchesBegan(touches, with: event)
         view.endEditing(true)
     }
 }
