@@ -31,19 +31,125 @@ FastPix Live is a reference implementation for camera-to-cloud live streaming on
 
 <br />
 
-## Prerequisites
+## Start here
 
-Before you start, make sure you have:
+If you are setting up this demo for the first time, follow these steps in order:
 
-- A **Mac with Xcode** installed.
-- **CocoaPods** installed (`sudo gem install cocoapods`), used to pull HaishinKit and the other dependencies.
-- A **physical iPhone or iPad** running **iOS 13.0 or later**. The Simulator cannot access the camera, so streaming will not work on it.
-- An **Apple Developer account** to sign and run the app on your device.
-- A **FastPix account** with a live stream and its **RTMP stream key**.
+1. [Check your macOS version](#1-check-your-macos-version)
+2. [Check that Xcode is installed](#2-check-that-xcode-is-installed)
+3. [Install and verify CocoaPods](#3-install-and-verify-cocoapods)
+4. [Get your FastPix stream key](#4-get-your-fastpix-stream-key)
+5. [Clone the repository](#5-clone-the-repository)
+6. [Install dependencies with CocoaPods](#6-install-dependencies-with-cocoapods)
+7. [Open the workspace in Xcode](#7-open-the-workspace-in-xcode)
+8. [Connect your device and configure signing](#8-connect-your-device-and-configure-signing)
+9. [Build and run on your device](#9-build-and-run-on-your-device)
+10. [Start streaming and verify it works](#10-start-streaming-and-verify-it-works)
+
+Do not skip the verification commands. If a step's check fails, fix that problem before you continue.
 
 <br />
 
-## Get your FastPix stream key
+## Before you begin
+
+Make sure you have the following ready. Unlike a playback demo, this app captures from a real camera, so it needs a physical device.
+
+| Requirement | Details |
+|---|---|
+| **A Mac with Xcode** | Install the full Xcode app from the App Store. It provides the build tools, Swift compiler, and Git. |
+| **CocoaPods** | The dependency manager used to pull HaishinKit, Hue, and Loaf. Install it in [step 3](#3-install-and-verify-cocoapods). |
+| **A physical iPhone or iPad** | Running **iOS 13.0 or later**. The Simulator has no camera and cannot broadcast, so you must run on a real device. |
+| **An Apple Developer account** | Needed to code-sign the app for your device. A free account works for running on your own device. |
+| **A FastPix account** | Free to create at the [FastPix Dashboard](https://dashboard.fastpix.com/signup). |
+| **A FastPix live stream and its stream key** | You paste the stream key into the app at runtime. |
+
+The RTMP endpoint is already wired into the app (see [About the RTMP endpoint](#about-the-rtmp-endpoint)), so the **stream key is the only value you provide**.
+
+> **Security:** Never commit your stream key to source control. Enter it in the app's setup screen at runtime.
+
+<br />
+
+## 1. Check your macOS version
+
+The build tools run on macOS. Confirm your version:
+
+```bash
+sw_vers
+```
+
+Output is similar to:
+
+```text
+ProductName:		macOS
+ProductVersion:		26.6.2
+BuildVersion:		25G83
+```
+
+Use a macOS version supported by your Xcode. If macOS is too old for your Xcode, update macOS before you continue.
+
+<br />
+
+## 2. Check that Xcode is installed
+
+This project builds with the full Xcode app, and CocoaPods needs it too. Confirm the command line points at Xcode:
+
+```bash
+xcodebuild -version
+```
+
+Expected output is similar to:
+
+```text
+Xcode 26.6
+Build version 17F113
+```
+
+If instead you see `xcode-select: error: tool 'xcodebuild' requires Xcode, but active developer directory '/Library/Developer/CommandLineTools' is a command line tools instance`, point the command line at Xcode (this needs your password):
+
+```bash
+sudo xcode-select --switch /Applications/Xcode.app
+sudo xcodebuild -license accept
+```
+
+Then run `xcodebuild -version` again. Do not continue until it prints a version.
+
+<br />
+
+## 3. Install and verify CocoaPods
+
+This project uses CocoaPods to install HaishinKit and the other dependencies.
+
+Install CocoaPods:
+
+```bash
+sudo gem install cocoapods
+```
+
+Verify the installation:
+
+```bash
+pod --version
+```
+
+Expected output is a version number, for example:
+
+```text
+1.17.0
+```
+
+> **UTF-8 locale required:** If `pod` prints `Unicode Normalization not appropriate for ASCII-8BIT` or warns that your terminal is not using UTF-8, set a UTF-8 locale before running pod commands, then retry:
+>
+> ```bash
+> export LANG=en_US.UTF-8
+> ```
+>
+> To make this permanent, add that line to your `~/.zshrc` (or `~/.bash_profile`).
+
+Do not continue until `pod --version` prints a version.
+
+<br />
+
+## 4. Get your FastPix stream key
 
 The app publishes to a FastPix live stream identified by your stream key, which you enter in the app at runtime:
 
@@ -52,11 +158,11 @@ The app publishes to a FastPix live stream identified by your stream key, which 
 
 > **Docs:** [Live streaming quickstart - create a live stream and get your stream key](https://fastpix.com/docs/live-streaming/quickstart). For managing existing streams, see [Create and manage live streams](https://fastpix.com/docs/live-streaming/create-and-manage-live-streams).
 
-You will paste this key into the app's setup screen the first time you broadcast. The RTMP endpoint itself is already configured in the app (see [About the RTMP endpoint](#about-the-rtmp-endpoint)), so the stream key is the only value you need.
+You paste this key into the app's setup screen the first time you broadcast. The RTMP endpoint itself is already configured in the app (see [About the RTMP endpoint](#about-the-rtmp-endpoint)), so the stream key is the only value you need.
 
 <br />
 
-## Clone the repository
+## 5. Clone the repository
 
 ```bash
 git clone https://github.com/FastPix/fastpix-iOS-live-streaming-demo-application.git
@@ -67,7 +173,7 @@ cd fastpix-iOS-live-streaming-demo-application
 
 <br />
 
-## Install dependencies with CocoaPods
+## 6. Install dependencies with CocoaPods
 
 This project uses CocoaPods (HaishinKit, Hue, Loaf). From the repository root, run:
 
@@ -75,9 +181,23 @@ This project uses CocoaPods (HaishinKit, Hue, Loaf). From the repository root, r
 pod install
 ```
 
+A successful run ends with a summary similar to:
+
+```text
+Pod installation complete! There are 3 dependencies from the Podfile and 4 total pods installed.
+```
+
+Verify that the workspace and lockfile are present:
+
+```bash
+ls FpLive.xcworkspace Podfile.lock
+```
+
+From here on, always open `FpLive.xcworkspace` (the workspace), not `FpLive.xcodeproj`.
+
 <br />
 
-## Open and run the app
+## 7. Open the workspace in Xcode
 
 Open the generated workspace (not the `.xcodeproj`):
 
@@ -85,15 +205,36 @@ Open the generated workspace (not the `.xcodeproj`):
 open FpLive.xcworkspace
 ```
 
-Then in Xcode:
+<br />
 
-1. Select the `FpLive` scheme and choose your connected iPhone/iPad as the run destination (not a Simulator).
-2. In **Signing & Capabilities**, select your Apple Developer Team so the app can be signed for your device.
-3. Build and run (`⌘R`).
+## 8. Connect your device and configure signing
+
+1. Connect your iPhone or iPad with a cable and unlock it. If prompted on the device, tap **Trust This Computer**.
+2. In Xcode, select the `FpLive` scheme, then choose your connected device as the run destination (not a Simulator).
+3. Go to the **FpLive** target → **Signing & Capabilities**, and select your Apple Developer **Team** so the app can be signed for your device.
+
+To confirm your device is visible to the toolchain, run:
+
+```bash
+xcrun xctrace list devices
+```
+
+Your device appears in the output alongside any simulators.
 
 <br />
 
-## Start streaming and verify it works
+## 9. Build and run on your device
+
+In Xcode, build and run on your connected device:
+
+1. Confirm the run destination is your device (not a Simulator).
+2. Press **Run** (`⌘R`).
+
+The first build compiles HaishinKit and the other pods, so it can take a few minutes. If the app does not launch on the device, open **Settings → General → VPN & Device Management** on the device and trust your developer certificate, then run again.
+
+<br />
+
+## 10. Start streaming and verify it works
 
 1. Launch the app on your device and grant **camera** and **microphone** permission when prompted.
 2. On the setup screen, paste your FastPix **stream key** and start the broadcast.
@@ -240,6 +381,16 @@ enum StreamState {
 ### "No Podfile found" when running `pod install`
 Run `pod install` from the repository **root** (`fastpix-iOS-live-streaming-demo-application/`), not from the inner `FpLive/` folder. The `Podfile` is at the root.
 
+### `pod install` fails with a Unicode or UTF-8 error
+If `pod install` (or `pod --version`) fails with `Unicode Normalization not appropriate for ASCII-8BIT`, or warns that your terminal is not using UTF-8, your shell locale is not set to UTF-8. Set it and retry:
+
+```bash
+export LANG=en_US.UTF-8
+pod install
+```
+
+To make this permanent, add `export LANG=en_US.UTF-8` to your `~/.zshrc` (or `~/.bash_profile`).
+
 ### Black screen during streaming
 - Confirm camera and microphone permissions are granted.
 - Verify your stream key is valid and copied correctly from the dashboard.
@@ -283,7 +434,7 @@ It broadcasts live video from an iPhone/iPad camera to FastPix Live over RTMPS, 
 [HaishinKit](https://github.com/shogo4405/HaishinKit.swift) (locked to version 1.7.1 via CocoaPods).
 
 **Where do I get my stream key?**
-Create a live stream in the [FastPix Dashboard](https://dashboard.fastpix.com) and copy its stream key, following the [Live streaming quickstart](https://fastpix.com/docs/live-streaming/quickstart). See [Get your FastPix stream key](#get-your-fastpix-stream-key).
+Create a live stream in the [FastPix Dashboard](https://dashboard.fastpix.com) and copy its stream key, following the [Live streaming quickstart](https://fastpix.com/docs/live-streaming/quickstart). See [Get your FastPix stream key](#4-get-your-fastpix-stream-key).
 
 **What RTMP endpoint does it stream to?**
 `rtmps://live.fastpix.com:443/live`, already configured in the app. See [About the RTMP endpoint](#about-the-rtmp-endpoint).
